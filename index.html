@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minha Dieta</title>
+<meta name="theme-color" content="#16a34a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{--v:#16a34a;--vc:#dcfce7;--bg:#f4fff7;--b:#c9f3d5;--r:#e63946;--a:#2563eb;--t:#1f2a22;--s:0 8px 22px rgba(22,163,74,.13)}
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:radial-gradient(circle at top,#fff 0,var(--bg) 55%,#eaffef);color:var(--t)}
+header{background:linear-gradient(135deg,#22c55e,var(--v));color:white;padding:26px 16px 42px;border-radius:0 0 32px 32px}
+.topo,main{width:min(1200px,94%);margin:auto}main{margin-top:-22px;padding-bottom:35px}
+h1{margin:0;font-size:clamp(25px,5vw,39px)}h2{color:var(--v);margin:0 0 14px}
+.card{background:white;border:1px solid var(--b);border-radius:22px;padding:18px;box-shadow:var(--s)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:14px;margin-bottom:16px}
+.mini span{color:#6b756d;font-size:12px;font-weight:bold;text-transform:uppercase}.mini strong{display:block;margin-top:8px;font-size:clamp(20px,4vw,29px);color:var(--v)}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;position:sticky;top:0;background:rgba(244,255,247,.95);padding:10px 0;z-index:5}
+.tab{flex:1;min-width:105px;border:1px solid var(--b);background:white;color:var(--v);border-radius:999px;padding:12px;font-weight:bold}.tab.ativa{background:var(--v);color:white}
+.area{display:none}.area.ativa{display:block}.layout{display:grid;grid-template-columns:390px 1fr;gap:16px}
+input,select,textarea{width:100%;border:1px solid var(--b);border-radius:14px;padding:12px;font-size:16px;background:white;margin-bottom:10px}textarea{min-height:90px}
+.linha{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{border:none;border-radius:14px;padding:12px 15px;cursor:pointer;font-weight:bold;font-size:15px}.btn{background:var(--v);color:white;width:100%;margin-bottom:8px}.btn-sec{background:var(--vc);color:var(--v)}.btn-perigo{background:var(--r);color:white}.btn-azul{background:var(--a);color:white}
+.botoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.botoes button{flex:1;min-width:130px}
+.tabela-area{overflow-x:auto;border:1px solid var(--b);border-radius:16px}table{width:100%;border-collapse:collapse;min-width:760px;background:white}th{background:var(--v);color:white;padding:12px 9px;text-align:left;font-size:13px}td{padding:10px 9px;border-bottom:1px solid var(--b);font-size:14px}
+.barra-fundo{height:15px;background:var(--vc);border-radius:999px;overflow:hidden;margin:8px 0}.barra{height:100%;width:0%;background:linear-gradient(90deg,var(--v),#22c55e);border-radius:999px}
+.grafico-item{display:grid;grid-template-columns:120px 1fr 88px;gap:8px;align-items:center;margin:8px 0;font-size:13px}
+.alimento-lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:8px}.alimento-btn{background:white;color:var(--v);border:1px solid var(--b);padding:10px;border-radius:12px;text-align:left}
+.item-ref{background:#fff;border:1px solid var(--b);border-radius:14px;padding:10px;margin:8px 0;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.resumo-ref{background:#f0fff4;border:1px solid var(--b);border-radius:16px;padding:12px;margin:12px 0}
+.msg{color:#6b756d;font-weight:bold;font-size:14px}.copo{width:110px;height:170px;border:6px solid var(--a);border-top:0;border-radius:0 0 28px 28px;position:relative;overflow:hidden;background:#eef7ff}.agua-nivel{position:absolute;bottom:0;width:100%;height:0%;background:linear-gradient(180deg,#60a5fa,#2563eb);transition:.5s}
+.hist-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:14px}.hist-card{background:#fff;border:1px solid var(--b);border-radius:16px;padding:12px}.hist-card span{display:block;color:#6b756d;font-size:12px;font-weight:bold;text-transform:uppercase}.hist-card strong{display:block;color:var(--v);font-size:23px;margin-top:6px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--v);color:white;padding:13px 18px;border-radius:16px;display:none;z-index:20}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}}@media(max-width:560px){.cards{grid-template-columns:1fr}.tabs{grid-template-columns:repeat(2,1fr);display:grid;position:static}.linha{grid-template-columns:1fr}table{min-width:760px}}
+
+.dias-plano{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:12px}
+.dia-plano{border:1px solid var(--b);border-radius:16px;padding:12px;background:#fff}
+.dia-plano h3{margin:0 0 8px;color:var(--v)}
+.plano-resumo-box{background:#f0fff4;border:1px solid var(--b);border-radius:16px;padding:12px;margin-top:12px}
+
+.refeicoes-plano{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:10px}
+.refeicao-plano-card{background:white;border:1px solid var(--b);border-radius:14px;padding:10px}
+.refeicao-plano-card b{color:var(--v);display:block;margin-bottom:6px}
+.refeicao-plano-card p{margin:0;white-space:pre-wrap;font-size:14px}
+.ajuda-plano{background:#fff8e1;border:1px solid #ffe08a;border-radius:14px;padding:10px;margin:10px 0;color:#7a4d00;font-weight:bold}
+
+.ficha-plano{border:2px solid var(--b);border-radius:18px;padding:14px;background:#fff}
+.ficha-topo{text-align:center;border-bottom:2px dashed var(--b);padding-bottom:12px;margin-bottom:12px}
+.ficha-topo h2{margin:0;color:var(--v);letter-spacing:.5px}
+.dias-menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;margin:12px 0}
+.dia-btn{background:white;color:var(--v);border:1px solid var(--b);border-radius:999px;padding:10px;font-weight:bold}
+.dia-btn.ativo{background:var(--v);color:white}
+.refeicao-bloco{border-top:1px dashed var(--b);padding:12px 0}
+.refeicao-bloco h3{margin:0 0 8px;color:var(--v);font-size:16px}
+.refeicao-bloco textarea{min-height:80px;margin-bottom:0}
+.painel-refeicao{border:1px solid var(--b);border-radius:14px;padding:10px;background:white;margin:8px 0}
+.painel-refeicao b{color:var(--v)}
+.painel-refeicao p{margin:6px 0 0;white-space:pre-wrap}
+.check-ref{display:flex;gap:8px;align-items:flex-start}
+.check-ref input{width:auto;margin-top:2px}
+
+.plano-matriz{display:grid;gap:16px;margin-top:12px}
+.matriz-ref{border:1px solid var(--b);border-radius:16px;padding:12px;background:#fff}
+.matriz-ref h3{margin:0 0 10px;color:var(--v)}
+.matriz-dias{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.matriz-dia label{font-size:12px;font-weight:bold;color:#6b756d}
+.matriz-dia textarea{min-height:75px;font-size:14px}
+.meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}
+.meta-dia{border:1px solid var(--b);border-radius:14px;padding:8px;background:#fff}
+.meta-dia label{font-size:12px;font-weight:bold;color:#6b756d}
+.painel-check{display:grid;gap:8px;margin-top:10px}
+.painel-refeicao.concluida{background:#dcfce7;border-color:#86efac}
+.progresso-ref{margin-top:10px}
+
+.registro-rapido{margin-top:10px;border-top:1px dashed var(--b);padding-top:10px}
+.registro-rapido input,.registro-rapido textarea{margin-bottom:8px}
+.registro-rapido .linha{grid-template-columns:1fr 1fr}
+@media(max-width:560px){.registro-rapido .linha{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="topo"><h1>🥗 Minha Dieta</h1></div></header>
+<main>
+<section class="cards">
+<div class="card mini"><span>Calorias hoje</span><strong id="cardCalorias">0 kcal</strong></div>
+<div class="card mini"><span>Proteínas</span><strong id="cardProteina">0 g</strong></div>
+<div class="card mini"><span>Água</span><strong id="cardAgua">0 ml</strong></div>
+<div class="card mini"><span>Exercício</span><strong id="cardExercicio">0 kcal</strong></div>
+</section>
+
+<section class="card" style="margin-bottom:16px">
+<h2>🔥 Painel de metas</h2>
+<div class="linha"><input id="metaKcal" type="number" onchange="salvarMetas()" placeholder="Meta kcal"><input id="metaPeso" type="number" step="0.1" onchange="salvarMetas()" placeholder="Meta peso"></div>
+<div id="barrasMetas"></div><div class="plano-resumo-box"><b>📋 Plano de hoje:</b><div id="planoHojeResumo" class="painel-check">Nenhum plano salvo.</div><div class="progresso-ref"><div class="barra-fundo"><div class="barra" id="barraRefeicoesPlano"></div></div><p class="msg" id="msgRefeicoesPlano"></p></div></div><p class="msg" id="mensagemIA"></p>
+</section>
+
+<nav class="tabs">
+<button class="tab ativa" onclick="abrirAba('resumo',this)">🏠 Resumo</button>
+<button class="tab" onclick="abrirAba('refeicoes',this)">🍽️ Refeições</button>
+<button class="tab" onclick="abrirAba('biblioteca',this)">📚 Biblioteca</button>
+<button class="tab" onclick="abrirAba('plano',this)">📋 Plano</button>
+<button class="tab" onclick="abrirAba('comparacao',this)">📊 Comparação</button>
+<button class="tab" onclick="abrirAba('agua',this)">💧 Água</button>
+<button class="tab" onclick="abrirAba('exercicios',this)">🏃 Exercícios</button>
+<button class="tab" onclick="abrirAba('suplementos',this)">💊 Suplementos</button>
+<button class="tab" onclick="abrirAba('evolucao',this)">⚖️ Evolução</button>
+<button class="tab" onclick="abrirAba('historico',this)">📊 Histórico</button>
+</nav>
+
+<section id="resumo" class="area ativa"><div class="card"><h2>📊 Resumo do dia</h2><div id="graficoHoje"></div><div class="botoes"><button class="btn-azul" onclick="exportarBackup()">Backup</button><button class="btn-sec" onclick="importFile.click()">Importar</button><button class="btn-perigo" onclick="limparTudo()">Apagar tudo</button><input id="importFile" type="file" accept=".json" style="display:none" onchange="importarBackup(event)"></div>
+<div class="card" style="margin-top:16px">
+<h2>☁️ Login Google e sincronização</h2>
+<p class="msg">Depois de configurar o Firebase, entre com Google. O app salva e puxa os dados automaticamente entre celular e notebook.</p>
+<div class="botoes">
+<button class="btn-azul" onclick="window.firebaseLoginGoogle && window.firebaseLoginGoogle()">Entrar com Google</button>
+<button class="btn-sec" onclick="window.firebaseBaixar && window.firebaseBaixar()">Puxar dados da nuvem</button>
+<button class="btn-sec" onclick="window.firebaseEnviar && window.firebaseEnviar()">Salvar na nuvem</button>
+<button class="btn-perigo" onclick="window.firebaseSair && window.firebaseSair()">Sair</button>
+</div>
+<p class="msg" id="firebaseStatus">Firebase ainda não configurado.</p>
+</div>
+</div></section>
+
+<section id="refeicoes" class="area"><div class="layout">
+<form class="card" id="formRefeicao"><h2>🍽️ Montar refeição</h2><div class="linha"><input id="refData" type="date" required><select id="refTipo"><option>Café da manhã</option><option>Lanche</option><option>Almoço</option><option>Jantar</option><option>Ceia</option></select></div><input id="buscaAlimento" placeholder="Pesquisar alimento..." oninput="filtrarAlimentos()"><div id="resultadoAlimentos" class="alimento-lista"></div><div class="linha"><input id="alimentoSelecionado" readonly placeholder="Alimento selecionado"><input id="gramasAlimento" type="number" placeholder="Gramas" oninput="preverItem()"></div><div class="resumo-ref"><p class="msg" id="previaItem">Selecione um alimento e informe as gramas.</p></div><button type="button" class="btn-sec" onclick="adicionarItemRefeicao()">+ Adicionar alimento</button><div id="itensRefeicao"></div><div class="resumo-ref"><b>Total:</b> <span id="totalRefeicao">0 kcal • 0g proteína • 0g carbo • 0g gordura</span></div><button class="btn">Salvar refeição completa</button><button type="button" class="btn-sec" onclick="limparRefeicaoAtual()">Limpar refeição</button></form>
+<div class="card"><h2>🍽️ Refeições salvas</h2><div class="tabela-area"><table><thead><tr><th>Data</th><th>Tipo</th><th>Itens</th><th>Kcal</th><th>Prot</th><th>Ação</th></tr></thead><tbody id="listaRefeicoes"></tbody></table></div></div>
+</div></section>
+
+<section id="biblioteca" class="area"><div class="layout">
+<form class="card" id="formAlimento"><h2>📚 Cadastrar alimento</h2><input type="hidden" id="editAlimentoId"><input id="bibNome" placeholder="Nome" required><div class="linha"><input id="bibK" type="number" placeholder="Kcal/100g" required><input id="bibP" type="number" step="0.1" placeholder="Proteína/100g"></div><div class="linha"><input id="bibC" type="number" step="0.1" placeholder="Carbo/100g"><input id="bibG" type="number" step="0.1" placeholder="Gordura/100g"></div><button class="btn">Salvar alimento</button><button type="button" class="btn-sec" onclick="cancelarAlimento()">Cancelar edição</button></form>
+<div class="card"><h2>📚 Biblioteca fixa</h2><input id="buscaBib" placeholder="Pesquisar..." oninput="render()"><div class="tabela-area"><table><thead><tr><th>Alimento</th><th>Kcal</th><th>Prot</th><th>Carbo</th><th>Gord</th><th>Ação</th></tr></thead><tbody id="listaBiblioteca"></tbody></table></div></div>
+</div></section>
+
+
+
+
+<section id="plano" class="area">
+<div class="card">
+<h2>📋 Plano alimentar por refeição</h2>
+<p class="msg">Preencha por refeição. Assim você coloca, por exemplo, todos os cafés da manhã da semana de uma vez.</p>
+
+<form id="formPlano">
+<div class="linha">
+<input id="planoMes" type="month">
+<input id="planoNome" placeholder="Nome do plano. Ex: Dieta de Julho">
+</div>
+
+<h2>🔥 Meta de kcal por dia</h2>
+<div class="meta-grid">
+<div class="meta-dia"><label>Segunda</label><input id="meta_segunda" type="number" placeholder="kcal"></div>
+<div class="meta-dia"><label>Terça</label><input id="meta_terca" type="number" placeholder="kcal"></div>
+<div class="meta-dia"><label>Quarta</label><input id="meta_quarta" type="number" placeholder="kcal"></div>
+<div class="meta-dia"><label>Quinta</label><input id="meta_quinta" type="number" placeholder="kcal"></div>
+<div class="meta-dia"><label>Sexta</label><input id="meta_sexta" type="number" placeholder="kcal"></div>
+<div class="meta-dia"><label>Sábado</label><input id="meta_sabado" type="number" placeholder="kcal"></div>
+<div class="meta-dia"><label>Domingo</label><input id="meta_domingo" type="number" placeholder="kcal"></div>
+</div>
+
+<div class="plano-matriz" id="planoMatriz"></div>
+
+<button class="btn">Salvar plano completo</button>
+</form>
+</div>
+</section>
+
+<section id="comparacao" class="area"><div class="card"><h2>📊 Comparação do dia</h2><input id="compData" type="date" onchange="render()"><div class="hist-grid"><div class="hist-card"><span>Meta kcal</span><strong id="compMetaKcal">0</strong></div><div class="hist-card"><span>Consumido</span><strong id="compConsumido">0</strong></div><div class="hist-card"><span>Diferença</span><strong id="compDiferenca">0</strong></div><div class="hist-card"><span>Proteína</span><strong id="compProteina">0 g</strong></div></div><div id="tabelaComparacao"></div><h2>Dias salvos</h2><div class="tabela-area"><table><thead><tr><th>Data</th><th>Kcal</th><th>Proteína</th><th>Água</th><th>Exercício</th></tr></thead><tbody id="diasSalvos"></tbody></table></div></div></section>
+
+<section id="agua" class="area"><div class="layout"><form class="card" id="formAgua"><h2>💧 Água</h2><div class="linha"><input id="aguaData" type="date"><input id="aguaMl" type="number" value="250"></div><button class="btn">Adicionar água</button></form><div class="card"><h2>💧 Copinho do dia</h2><div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><div class="copo"><div class="agua-nivel" id="aguaNivel"></div></div><div style="flex:1"><div class="barra-fundo"><div class="barra" id="barraAgua"></div></div><p class="msg" id="msgAgua"></p></div></div></div></div></section>
+
+<section id="exercicios" class="area"><div class="layout"><form class="card" id="formExercicio"><h2>🏃 Exercício + calorias</h2><div class="linha"><input id="exData" type="date"><input id="exMin" type="number" placeholder="Minutos" oninput="calcEx()"></div><div class="linha"><input id="exPeso" type="number" step="0.1" placeholder="Peso kg" oninput="calcEx()"><select id="exMet" onchange="calcEx()"><option value="3.5">Caminhada leve</option><option value="4.5">Caminhada rápida</option><option value="5">Musculação</option><option value="7">Cardio moderado</option><option value="8">Cardio intenso</option></select></div><div class="linha"><input id="exKcal" type="number" placeholder="Kcal perdidas"><input id="exObs" placeholder="Observação"></div><p class="msg" id="msgEx"></p><button class="btn">Salvar exercício</button></form><div class="card"><h2>🏃 Exercícios</h2><div class="tabela-area"><table><thead><tr><th>Data</th><th>Atividade</th><th>Min</th><th>Kcal</th><th>Ação</th></tr></thead><tbody id="listaExercicios"></tbody></table></div></div></div></section>
+
+<section id="suplementos" class="area"><div class="layout"><form class="card" id="formSup"><h2>💊 Suplementação</h2><div class="linha"><input id="supData" type="date"><input id="supHora" type="time"></div><select id="supNome"><option>Whey</option><option>Creatina</option><option>Thermoplus</option><option>Cúrcuma</option><option>Cromo</option><option>Ômega 3</option><option>Magnésio</option><option>Outro</option></select><div class="linha"><input id="supDose" placeholder="Dose/quantidade"><select id="supStatus"><option>Tomado</option><option>Pendente</option><option>Esqueci</option></select></div><button class="btn">Salvar suplemento</button></form><div class="card"><h2>✅ Checklist</h2><div id="checklistSup" class="alimento-lista"></div><div class="tabela-area"><table><thead><tr><th>Data</th><th>Hora</th><th>Suplemento</th><th>Dose</th><th>Status</th><th>Ação</th></tr></thead><tbody id="listaSup"></tbody></table></div></div></div></section>
+
+<section id="evolucao" class="area"><div class="layout"><form class="card" id="formPeso"><h2>⚖️ Peso</h2><div class="linha"><input id="pesoData" type="date"><input id="pesoValor" type="number" step="0.1" placeholder="Peso kg"></div><button class="btn">Salvar peso</button></form><div class="card"><h2>📈 Evolução</h2><div class="tabela-area"><table><thead><tr><th>Data</th><th>Peso</th><th>Ação</th></tr></thead><tbody id="listaPesos"></tbody></table></div></div></div></section>
+
+<section id="historico" class="area"><div class="card"><h2>📊 Histórico completo</h2><div class="linha"><input id="histData" type="date" onchange="render()"><select id="histTipo" onchange="render()"><option value="">Tudo</option><option>Refeição</option><option>Água</option><option>Exercício</option><option>Suplemento</option><option>Peso</option></select></div><div class="hist-grid"><div class="hist-card"><span>Calorias do dia</span><strong id="histKcal">0 kcal</strong></div><div class="hist-card"><span>Água do dia</span><strong id="histAgua">0 ml</strong></div><div class="hist-card"><span>Exercício do dia</span><strong id="histEx">0 kcal</strong></div><div class="hist-card"><span>Peso atual</span><strong id="histPesoAtual">-</strong></div><div class="hist-card"><span>Meta de peso</span><strong id="histPesoMeta">-</strong></div><div class="hist-card"><span>Falta para meta</span><strong id="histPesoFalta">-</strong></div></div><div class="tabela-area"><table><thead><tr><th>Data</th><th>Tipo</th><th>Descrição</th><th>Resumo</th><th>Ação</th></tr></thead><tbody id="listaHistorico"></tbody></table></div></div></section>
+</main><div class="toast" id="toast"></div>
+
+<script>
+const padrao=[["Arroz cozido",128,2.5,28,0.2],["Feijão",76,4.8,13.6,0.5],["Frango",165,31,0,3.6],["Ovo",155,13,1.1,11],["Banana",89,1.1,23,0.3],["Aveia",389,17,66,7],["Batata-doce",86,1.6,20,0.1],["Macaxeira",125,1,30,0.3],["Tilápia",129,26,0,2.7],["Patinho",219,36,0,8],["Iogurte natural",61,3.5,4.7,3.3],["Whey",120,24,3,2],["Cuscuz",112,2.2,25,0.7],["Maçã",52,0.3,14,0.2],["Mamão",43,0.5,11,0.3],["Salada",20,1.2,4,0.2]];
+let biblioteca=JSON.parse(localStorage.getItem("md_bib_v11"))||padrao.map(a=>({id:uid(),nome:a[0],k:a[1],p:a[2],c:a[3],g:a[4],fav:false}));
+let refeicoes=JSON.parse(localStorage.getItem("md_ref_v11"))||[],agua=JSON.parse(localStorage.getItem("md_agua_v11"))||[],exercicios=JSON.parse(localStorage.getItem("md_ex_v11"))||[],sups=JSON.parse(localStorage.getItem("md_sup_v11"))||[],evol=JSON.parse(localStorage.getItem("md_evol_v11"))||[],planos=JSON.parse(localStorage.getItem("md_planos_v11"))||[];
+let metas=JSON.parse(localStorage.getItem("md_metas_v11"))||{kcal:1800,agua:2500,proteina:120,carbo:180,gordura:60,peso:70};
+let refeicaoAtual=[],alimentoAtual=null;
+const $=id=>document.getElementById(id),hoje=()=>new Date().toISOString().slice(0,10),mes=()=>new Date().toISOString().slice(0,7);function uid(){return Date.now()+"_"+Math.random()}
+
+function pacoteFirebase(){return {biblioteca,refeicoes,agua,exercicios,sups,evol,metas,planos,updatedAt:new Date().toISOString()}}
+function aplicarPacoteFirebase(d){if(!d)return;biblioteca=d.biblioteca||biblioteca;refeicoes=d.refeicoes||[];agua=d.agua||[];exercicios=d.exercicios||[];sups=d.sups||[];evol=d.evol||[];metas=d.metas||metas;planos=d.planos||[];saveLocalFirebase();render(); if(window.firebaseAutoSalvar) window.firebaseAutoSalvar();}
+function saveLocalFirebase(){localStorage.setItem("md_bib_v11",JSON.stringify(biblioteca));localStorage.setItem("md_ref_v11",JSON.stringify(refeicoes));localStorage.setItem("md_agua_v11",JSON.stringify(agua));localStorage.setItem("md_ex_v11",JSON.stringify(exercicios));localStorage.setItem("md_sup_v11",JSON.stringify(sups));localStorage.setItem("md_evol_v11",JSON.stringify(evol));localStorage.setItem("md_planos_v11",JSON.stringify(planos));localStorage.setItem("md_metas_v11",JSON.stringify(metas))}
+
+function save(){localStorage.setItem("md_bib_v11",JSON.stringify(biblioteca));localStorage.setItem("md_ref_v11",JSON.stringify(refeicoes));localStorage.setItem("md_agua_v11",JSON.stringify(agua));localStorage.setItem("md_ex_v11",JSON.stringify(exercicios));localStorage.setItem("md_sup_v11",JSON.stringify(sups));localStorage.setItem("md_evol_v11",JSON.stringify(evol));localStorage.setItem("md_planos_v11",JSON.stringify(planos));localStorage.setItem("md_metas_v11",JSON.stringify(metas));render()}
+function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",2000)}
+window.abrirAba=(id,b)=>{document.querySelectorAll(".area").forEach(x=>x.classList.remove("ativa"));document.querySelectorAll(".tab").forEach(x=>x.classList.remove("ativa"));$(id).classList.add("ativa");b.classList.add("ativa")}
+if("serviceWorker"in navigator)navigator.serviceWorker.register("service-worker.js");
+function init(){diaPlanoSelecionado=keyHoje();["refData","aguaData","exData","supData","pesoData","histData","compData"].forEach(id=>$(id).value=hoje());$("planoMes").value=mes();$("metaKcal").value=metas.kcal;$("metaPeso").value=metas.peso;filtrarAlimentos();render()}
+function salvarMetas(){metas.kcal=Number($("metaKcal").value)||metas.kcal;metas.peso=Number($("metaPeso").value)||metas.peso;save()}
+function esc(t){return String(t||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+function calc(a,g){return{k:Math.round(a.k*g/100),p:+(a.p*g/100).toFixed(1),c:+(a.c*g/100).toFixed(1),g:+(a.g*g/100).toFixed(1)}}
+function filtrarAlimentos(){const q=($("buscaAlimento").value||"").toLowerCase();let arr=[...biblioteca].sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||a.nome.localeCompare(b.nome)).filter(a=>!q||a.nome.toLowerCase().includes(q)).slice(0,12);$("resultadoAlimentos").innerHTML=arr.map(a=>`<button type="button" class="alimento-btn" onclick="selecionarAlimento('${a.id}')">${a.fav?"⭐ ":""}${esc(a.nome)}<br><small>${a.k} kcal/100g • ${a.p}g prot</small></button>`).join("")||"<p class='msg'>Nenhum alimento encontrado.</p>"}
+function selecionarAlimento(id){alimentoAtual=biblioteca.find(a=>a.id===id);$("alimentoSelecionado").value=alimentoAtual.nome;$("gramasAlimento").value="";$("gramasAlimento").focus();preverItem()}
+function preverItem(){if(!alimentoAtual){$("previaItem").textContent="Selecione um alimento e informe as gramas.";return}const gr=Number($("gramasAlimento").value)||0,m=calc(alimentoAtual,gr);$("previaItem").textContent=`${gr}g de ${alimentoAtual.nome}: ${m.k} kcal • ${m.p}g proteína • ${m.c}g carbo • ${m.g}g gordura`}
+function adicionarItemRefeicao(){if(!alimentoAtual)return alert("Selecione um alimento.");const gr=Number($("gramasAlimento").value)||0;if(gr<=0)return alert("Informe as gramas.");const m=calc(alimentoAtual,gr);refeicaoAtual.push({id:uid(),nome:alimentoAtual.nome,gramas:gr,...m});$("buscaAlimento").value="";$("alimentoSelecionado").value="";$("gramasAlimento").value="";alimentoAtual=null;filtrarAlimentos();renderRefeicaoAtual();$("buscaAlimento").focus()}
+function removerItemAtual(id){refeicaoAtual=refeicaoAtual.filter(i=>i.id!==id);renderRefeicaoAtual()}
+function totalRef(){return refeicaoAtual.reduce((s,i)=>({k:s.k+i.k,p:s.p+i.p,c:s.c+i.c,g:s.g+i.g}),{k:0,p:0,c:0,g:0})}
+function renderRefeicaoAtual(){const t=totalRef();$("itensRefeicao").innerHTML=refeicaoAtual.map(i=>`<div class="item-ref"><div><b>${esc(i.nome)}</b><br>${i.gramas}g • ${i.k} kcal • ${i.p}g prot</div><button type="button" class="btn-perigo" onclick="removerItemAtual('${i.id}')">X</button></div>`).join("");$("totalRefeicao").textContent=`${t.k} kcal • ${t.p.toFixed(1)}g proteína • ${t.c.toFixed(1)}g carbo • ${t.g.toFixed(1)}g gordura`}
+$("formRefeicao").onsubmit=e=>{e.preventDefault();if(!refeicaoAtual.length)return alert("Adicione pelo menos um alimento.");const t=totalRef();refeicoes.push({id:uid(),data:$("refData").value,tipo:$("refTipo").value,itens:refeicaoAtual,total:t});limparRefeicaoAtual();save();toast("Refeição salva")}
+function limparRefeicaoAtual(){refeicaoAtual=[];alimentoAtual=null;$("buscaAlimento").value="";$("alimentoSelecionado").value="";$("gramasAlimento").value="";$("refData").value=hoje();renderRefeicaoAtual();filtrarAlimentos();$("buscaAlimento").focus()}
+$("formAlimento").onsubmit=e=>{e.preventDefault();const id=$("editAlimentoId").value||uid();const obj={id,nome:$("bibNome").value,k:Number($("bibK").value)||0,p:Number($("bibP").value)||0,c:Number($("bibC").value)||0,g:Number($("bibG").value)||0,fav:biblioteca.find(a=>a.id===id)?.fav||false};if($("editAlimentoId").value)biblioteca=biblioteca.map(a=>a.id===id?obj:a);else biblioteca.push(obj);cancelarAlimento();save();toast("Alimento salvo")}
+function editarAlimento(id){const a=biblioteca.find(x=>x.id===id);$("editAlimentoId").value=a.id;$("bibNome").value=a.nome;$("bibK").value=a.k;$("bibP").value=a.p;$("bibC").value=a.c;$("bibG").value=a.g}
+function cancelarAlimento(){$("formAlimento").reset();$("editAlimentoId").value=""}
+function excluirAlimento(id){if(confirm("Excluir alimento da biblioteca?")){biblioteca=biblioteca.filter(a=>a.id!==id);save()}}
+function favAlimento(id){biblioteca=biblioteca.map(a=>a.id===id?{...a,fav:!a.fav}:a);save()}
+$("formAgua").onsubmit=e=>{e.preventDefault();agua.push({id:uid(),data:$("aguaData").value,ml:Number($("aguaMl").value)||0});$("aguaMl").value=250;save()}
+function calcEx(){const peso=Number($("exPeso").value)||0,min=Number($("exMin").value)||0,met=Number($("exMet").value)||0;if(peso&&min){const kcal=Math.round((met*3.5*peso/200)*min);$("exKcal").value=kcal;$("msgEx").textContent=`Estimativa: ${kcal} kcal`}}
+$("formExercicio").onsubmit=e=>{e.preventDefault();calcEx();exercicios.push({id:uid(),data:$("exData").value,min:Number($("exMin").value)||0,kcal:Number($("exKcal").value)||0,tipo:$("exMet").options[$("exMet").selectedIndex].text});$("formExercicio").reset();$("exData").value=hoje();save()}
+$("formSup").onsubmit=e=>{e.preventDefault();sups.push({id:uid(),data:$("supData").value,hora:$("supHora").value,nome:$("supNome").value,dose:$("supDose").value,status:$("supStatus").value});$("formSup").reset();$("supData").value=hoje();save()}
+$("formPeso").onsubmit=e=>{e.preventDefault();evol.push({id:uid(),data:$("pesoData").value,peso:Number($("pesoValor").value)||0});$("formPeso").reset();$("pesoData").value=hoje();save()}
+$("formPlano").onsubmit=e=>{
+e.preventDefault();
+const m=$("planoMes").value||mes();
+const semana=coletarSemanaPlano();
+const hojeKey=keyHoje();
+const meta=semana[hojeKey]?.meta||metas.kcal;
+planos=planos.filter(p=>p.mes!==m);
+planos.push({mes:m,nome:$("planoNome").value||"Plano alimentar",texto:$("planoTexto").value,semana,metaKcal:meta});
+metas.kcal=meta;$("metaKcal").value=meta;
+save();toast("Plano semanal salvo");
+}
+function calcularPlanoPorTexto(){const texto=($("planoTexto").value||"").toLowerCase();let total={k:0,p:0,c:0,g:0};biblioteca.forEach(a=>{if(texto.includes(a.nome.toLowerCase())){const v=calc(a,100);total.k+=v.k;total.p+=v.p;total.c+=v.c;total.g+=v.g}});if($("planoKcal"))$("planoKcal").textContent=Math.round(total.k)+" kcal";if($("planoProt"))$("planoProt").textContent=total.p.toFixed(1)+" g";return total}
+
+const diasSemanaKeys=["domingo","segunda","terca","quarta","quinta","sexta","sabado"];
+const diasSemanaNomes={domingo:"Domingo",segunda:"Segunda",terca:"Terça",quarta:"Quarta",quinta:"Quinta",sexta:"Sexta",sabado:"Sábado"};
+function keyHoje(){return diasSemanaKeys[new Date().getDay()]}
+function planoDoMesAtual(){return planos.find(p=>p.mes===mes())||planos.at(-1)}
+function preencherSemanaComTexto(){
+ const txt=$("planoTexto").value||"";
+ diasSemanaKeys.forEach(k=>{const tx=$("txt_"+k), mt=$("meta_"+k); if(tx)tx.value=txt; if(mt&&!mt.value)mt.value=metas.kcal||1800});
+ toast("Texto copiado para todos os dias");
+}
+function coletarSemanaPlano(){
+ let semana={};
+ diasSemanaKeys.forEach(k=>{
+   semana[k]={meta:Number($("meta_"+k).value)||metas.kcal,texto:$("txt_"+k).value||""};
+ });
+ return semana;
+}
+function carregarPlanoNosCampos(p){
+ if(!p)return;
+ $("planoMes").value=p.mes||mes();
+ $("planoNome").value=p.nome||"";
+ $("planoTexto").value=p.texto||"";
+ diasSemanaKeys.forEach(k=>{
+   if($("meta_"+k))$("meta_"+k).value=p.semana?.[k]?.meta||p.metaKcal||metas.kcal;
+   if($("txt_"+k))$("txt_"+k).value=p.semana?.[k]?.texto||p.texto||"";
+ });
+}
+
+function del(tipo,id){if(!confirm("Excluir?"))return;if(tipo==="r")refeicoes=refeicoes.filter(x=>x.id!==id);if(tipo==="a")agua=agua.filter(x=>x.id!==id);if(tipo==="e")exercicios=exercicios.filter(x=>x.id!==id);if(tipo==="s")sups=sups.filter(x=>x.id!==id);if(tipo==="p")evol=evol.filter(x=>x.id!==id);save()}
+function totaisData(d){const rs=refeicoes.filter(r=>r.data===d);return{k:rs.reduce((s,r)=>s+r.total.k,0),p:rs.reduce((s,r)=>s+r.total.p,0),c:rs.reduce((s,r)=>s+r.total.c,0),g:rs.reduce((s,r)=>s+r.total.g,0),agua:agua.filter(a=>a.data===d).reduce((s,a)=>s+a.ml,0),ex:exercicios.filter(e=>e.data===d).reduce((s,e)=>s+e.kcal,0)}}
+function totaisHoje(){return totaisData(hoje())}
+function barra(nome,val,meta,suf=""){const pct=Math.min(100,(val/meta)*100);return`<div class="grafico-item"><strong>${nome}</strong><div class="barra-fundo"><div class="barra" style="width:${pct}%"></div></div><span>${Math.round(val)}${suf}</span></div>`}
+function render(){const t=totaisHoje();$("cardCalorias").textContent=t.k+" kcal";$("cardProteina").textContent=Math.round(t.p)+" g";$("cardAgua").textContent=t.agua+" ml";$("cardExercicio").textContent=t.ex+" kcal";$("barrasMetas").innerHTML=barra("Calorias",t.k,metas.kcal," kcal")+barra("Proteína",t.p,metas.proteina," g")+barra("Carbo",t.c,metas.carbo," g")+barra("Gordura",t.g,metas.gordura," g")+barra("Água",t.agua,metas.agua," ml");$("graficoHoje").innerHTML=$("barrasMetas").innerHTML;$("mensagemIA").textContent=t.p<metas.proteina*.7?"Sugestão: proteína baixa hoje.":"Dia bem encaminhado!";listas();renderBiblioteca();renderRefeicaoAtual();filtrarAlimentos();renderPlano();renderComparacao();renderHistorico()}
+function listas(){$("listaRefeicoes").innerHTML=refeicoes.slice().reverse().map(r=>`<tr><td>${r.data}</td><td>${r.tipo}</td><td>${r.itens.map(i=>`${i.nome} ${i.gramas}g`).join("<br>")}</td><td>${r.total.k}</td><td>${r.total.p.toFixed(1)}g</td><td><button class="btn-sec" onclick="duplicarRefeicao('${r.id}')">Duplicar</button> <button class="btn-perigo" onclick="del('r','${r.id}')">Excluir</button></td></tr>`).join("");$("listaExercicios").innerHTML=exercicios.slice().reverse().map(r=>`<tr><td>${r.data}</td><td>${r.tipo}</td><td>${r.min}</td><td>${r.kcal}</td><td><button class="btn-perigo" onclick="del('e','${r.id}')">Excluir</button></td></tr>`).join("");$("listaSup").innerHTML=sups.slice().reverse().map(r=>`<tr><td>${r.data}</td><td>${r.hora||"-"}</td><td>${r.nome}</td><td>${r.dose}</td><td>${r.status}</td><td><button class="btn-perigo" onclick="del('s','${r.id}')">Excluir</button></td></tr>`).join("");$("listaPesos").innerHTML=evol.slice().reverse().map(r=>`<tr><td>${r.data}</td><td>${r.peso}</td><td><button class="btn-perigo" onclick="del('p','${r.id}')">Excluir</button></td></tr>`).join("");$("checklistSup").innerHTML=["Whey","Creatina","Thermoplus","Cúrcuma","Cromo","Ômega 3","Magnésio"].map(n=>`<button class="alimento-btn" onclick="rapidoSup('${n}')">+ ${n}</button>`).join("");const pct=Math.min(100,(totaisHoje().agua/metas.agua)*100);$("aguaNivel").style.height=pct+"%";$("barraAgua").style.width=pct+"%";$("msgAgua").textContent=`${totaisHoje().agua} / ${metas.agua} ml`}
+function duplicarRefeicao(id){const r=refeicoes.find(x=>x.id===id);if(!r)return;refeicoes.push({...r,id:uid(),data:hoje()});save();toast("Refeição duplicada")}
+function renderBiblioteca(){const q=($("buscaBib")?.value||"").toLowerCase();$("listaBiblioteca").innerHTML=biblioteca.filter(a=>!q||a.nome.toLowerCase().includes(q)).sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||a.nome.localeCompare(b.nome)).map(a=>`<tr><td>${a.fav?"⭐ ":""}${esc(a.nome)}</td><td>${a.k}</td><td>${a.p}</td><td>${a.c}</td><td>${a.g}</td><td><button class="btn-sec" onclick="favAlimento('${a.id}')">⭐</button> <button class="btn-sec" onclick="editarAlimento('${a.id}')">Editar</button> <button class="btn-perigo" onclick="excluirAlimento('${a.id}')">Excluir</button></td></tr>`).join("")}
+function rapidoSup(n){sups.push({id:uid(),data:hoje(),hora:new Date().toTimeString().slice(0,5),nome:n,dose:"",status:"Tomado"});save()}
+
+function planoEmCards(texto){
+ if(!texto || !texto.trim()) return "<p class='msg'>Sem dieta cadastrada para hoje.</p>";
+ const nomes=["Café da manhã","Café","Lanche da manhã","Lanche","Almoço","Lanche da tarde","Jantar","Ceia"];
+ let partes=[];
+ const linhas=texto.split(/\n+/).map(l=>l.trim()).filter(Boolean);
+ let atual=null;
+ linhas.forEach(l=>{
+   const achou=nomes.find(n=>l.toLowerCase().startsWith(n.toLowerCase()+":"));
+   if(achou){
+     atual={titulo:achou,txt:l.slice(l.indexOf(":")+1).trim()};
+     partes.push(atual);
+   }else if(atual){
+     atual.txt += (atual.txt?"\n":"") + l;
+   }else{
+     partes.push({titulo:"Plano",txt:l});
+   }
+ });
+ if(!partes.length) partes=[{titulo:"Plano",txt:texto}];
+ return partes.map(p=>`<div class="refeicao-plano-card"><b>${p.titulo}</b><p>${p.txt||"-"}</p></div>`).join("");
+}
+
+
+
+let diaPlanoSelecionado="segunda";
+const refeicoesPlanoIds=[
+["ao_acordar","🌅 AO ACORDAR"],
+["cafe","🍳 CAFÉ DA MANHÃ"],
+["lanche_manha","🍎 LANCHE DA MANHÃ"],
+["almoco","🍛 ALMOÇO"],
+["lanche_tarde","☕ LANCHE DA TARDE"],
+["pre_treino","🏋️ PRÉ-TREINO"],
+["pos_treino","🥤 PÓS-TREINO"],
+["jantar","🌙 JANTAR"],
+["ceia","💤 CEIA"]
+];
+function diaVazio(meta=metas.kcal){
+ let refeicoes={};
+ refeicoesPlanoIds.forEach(([id])=>refeicoes[id]="");
+ return {meta,refeicoes};
+}
+function montarMatrizPlano(){
+ const area=$("planoMatriz");
+ if(!area)return;
+ area.innerHTML=refeicoesPlanoIds.map(([rid,titulo])=>`
+ <div class="matriz-ref">
+  <h3>${titulo}</h3>
+  <div class="matriz-dias">
+   ${diasSemanaKeys.filter(k=>k!="domingo").concat(["domingo"]).map(k=>`
+    <div class="matriz-dia">
+     <label>${diasSemanaNomes[k]}</label>
+     <textarea id="mat_${rid}_${k}" placeholder="${titulo} de ${diasSemanaNomes[k]}"></textarea>
+    </div>`).join("")}
+  </div>
+ </div>`).join("");
+}
+function planoDoMesAtual(){return planos.find(p=>p.mes===mes())||planos.at(-1)}
+function planoAtualObj(){
+ const m=$("planoMes")?.value||mes();
+ let p=planos.find(x=>x.mes===m);
+ if(!p){
+   p={mes:m,nome:$("planoNome")?.value||"Plano alimentar",dias:{}};
+   diasSemanaKeys.forEach(k=>p.dias[k]=diaVazio());
+   planos.push(p);
+ }
+ if(!p.dias){p.dias={};diasSemanaKeys.forEach(k=>p.dias[k]=diaVazio(p.metaKcal||metas.kcal))}
+ diasSemanaKeys.forEach(k=>{if(!p.dias[k])p.dias[k]=diaVazio(p.metaKcal||metas.kcal)});
+ return p;
+}
+function carregarPlanoNosCampos(p){
+ if(!p||!$("planoMatriz"))return;
+ $("planoMes").value=p.mes||mes();
+ $("planoNome").value=p.nome||"Plano alimentar";
+ diasSemanaKeys.forEach(k=>{
+   if($("meta_"+k))$("meta_"+k).value=p.dias?.[k]?.meta||p.metaKcal||metas.kcal;
+   refeicoesPlanoIds.forEach(([rid])=>{
+     const el=$("mat_"+rid+"_"+k);
+     if(el)el.value=p.dias?.[k]?.refeicoes?.[rid]||"";
+   });
+ });
+}
+function salvarPlanoDosCampos(){
+ const p=planoAtualObj();
+ p.nome=$("planoNome").value||"Plano alimentar";
+ p.mes=$("planoMes").value||mes();
+ diasSemanaKeys.forEach(k=>{
+   if(!p.dias[k])p.dias[k]=diaVazio();
+   p.dias[k].meta=Number($("meta_"+k)?.value)||metas.kcal;
+   refeicoesPlanoIds.forEach(([rid])=>{
+     p.dias[k].refeicoes[rid]=$("mat_"+rid+"_"+k)?.value||"";
+   });
+ });
+ return p;
+}
+$("formPlano").onsubmit=e=>{
+ e.preventDefault();
+ const p=salvarPlanoDosCampos();
+ planos=planos.filter(x=>x.mes!==p.mes);
+ planos.push(p);
+ const hojeKey=keyHoje();
+ metas.kcal=p.dias[hojeKey]?.meta||metas.kcal;
+ $("metaKcal").value=metas.kcal;
+ save();toast("Plano completo salvo");
+};
+function keyHoje(){return diasSemanaKeys[new Date().getDay()]}
+function planoEmBlocos(dia){
+ if(!dia)return "<p class='msg'>Sem dieta cadastrada.</p>";
+ return refeicoesPlanoIds.map(([id,titulo])=>{
+   const txt=dia.refeicoes?.[id]||"";
+   const done=refeicaoPlanoConcluida(id)?"concluida":"";
+   return `<div class="painel-refeicao ${done}">
+    <label class="check-ref"><input type="checkbox" ${done?"checked":""} onchange="marcarRefeicaoPlano('${id}',this.checked)">
+    <span><b>${titulo}</b><p>${txt||"-"}</p></span></label>
+    <div class="registro-rapido">
+      <button type="button" class="btn" onclick="abrirRegistroDetalhado('${id}')">
+      ➕ Registrar esta refeição
+      </button>
+    </div>
+   </div>`;
+ }).join("");
+}
+function refeicaoPlanoKey(id){return "md_check_ref_"+hoje()+"_"+id}
+function refeicaoPlanoConcluida(id){return localStorage.getItem(refeicaoPlanoKey(id))==="1"}
+function marcarRefeicaoPlano(id,ok){if(ok)localStorage.setItem(refeicaoPlanoKey(id),"1");else localStorage.removeItem(refeicaoPlanoKey(id));renderPlano()}
+
+function tipoPorPlanoId(id){
+ const mapa={ao_acordar:"Café da manhã",cafe:"Café da manhã",lanche_manha:"Lanche",almoco:"Almoço",lanche_tarde:"Lanche",pre_treino:"Lanche",pos_treino:"Lanche",jantar:"Jantar",ceia:"Ceia"};
+ return mapa[id]||"Lanche";
+}
+function salvarRefeicaoRapida(id,titulo){
+ const desc=($("real_"+id)?.value||"").trim();
+ if(!desc)return alert("Digite o que você comeu nessa refeição.");
+ const kcal=Number($("real_kcal_"+id)?.value)||0;
+ const prot=Number($("real_prot_"+id)?.value)||0;
+ refeicoes.push({
+   id:uid(),
+   data:hoje(),
+   tipo:tipoPorPlanoId(id),
+   itens:[{id:uid(),nome:desc,gramas:0,k:kcal,p:prot,c:0,g:0}],
+   total:{k:kcal,p:prot,c:0,g:0},
+   origem:"painel",
+   refeicaoPlano:id
+ });
+ marcarRefeicaoPlano(id,true);
+ save();
+ toast("Refeição registrada pelo painel");
+}
+function abrirRegistroDetalhado(id){
+ const tipo=tipoPorPlanoId(id);
+ const area=document.querySelector(`[onclick="abrirAba('refeicoes',this)"]`);
+ if(area)abrirAba('refeicoes',area);
+ $("refTipo").value=tipo;
+ $("buscaAlimento").focus();
+ toast("Agora registre os alimentos detalhados dessa refeição");
+}
+
+function renderPlano(){
+ montarMatrizPlano();
+ const p=planoDoMesAtual();
+ if(!p){
+   $("planoHojeResumo").innerHTML="<p class='msg'>Nenhum plano salvo.</p>";
+   if($("barraRefeicoesPlano"))$("barraRefeicoesPlano").style.width="0%";
+   if($("msgRefeicoesPlano"))$("msgRefeicoesPlano").textContent="";
+   return;
+ }
+ carregarPlanoNosCampos(p);
+ const hojeKey=keyHoje();
+ const diaHoje=p.dias?.[hojeKey]||diaVazio();
+ $("planoHojeResumo").innerHTML=`<div class="painel-refeicao"><b>${diasSemanaNomes[hojeKey]}</b><p>Meta: ${diaHoje.meta||metas.kcal} kcal</p></div>`+planoEmBlocos(diaHoje);
+ const total=refeicoesPlanoIds.length;
+ const feitos=refeicoesPlanoIds.filter(([id])=>refeicaoPlanoConcluida(id)).length;
+ const pct=Math.round((feitos/total)*100);
+ if($("barraRefeicoesPlano"))$("barraRefeicoesPlano").style.width=pct+"%";
+ if($("msgRefeicoesPlano"))$("msgRefeicoesPlano").textContent=`${feitos} de ${total} refeições concluídas (${pct}%)`;
+}
+
+function renderComparacao(){const d=$("compData").value||hoje(),t=totaisData(d),p=planoDoMesAtual(),meta=(p?.dias?.[diasSemanaKeys[new Date(d+"T00:00:00").getDay()]]?.meta)||metas.kcal;$("compMetaKcal").textContent=meta+" kcal";$("compConsumido").textContent=Math.round(t.k)+" kcal";$("compDiferenca").textContent=(Math.round(t.k-meta))+" kcal";$("compProteina").textContent=t.p.toFixed(1)+" g";$("tabelaComparacao").innerHTML=barra("Calorias",t.k,meta," kcal")+barra("Proteína",t.p,metas.proteina," g")+barra("Água",t.agua,metas.agua," ml");const datas=[...new Set([...refeicoes.map(r=>r.data),...agua.map(a=>a.data),...exercicios.map(e=>e.data),...sups.map(s=>s.data)])].sort().reverse();$("diasSalvos").innerHTML=datas.map(x=>{const y=totaisData(x);return`<tr><td>${x}</td><td>${Math.round(y.k)}</td><td>${y.p.toFixed(1)}g</td><td>${y.agua} ml</td><td>${y.ex} kcal</td></tr>`}).join("")}
+function renderHistorico(){const d=$("histData").value||hoje(),tipo=$("histTipo").value||"",t=totaisData(d);$("histKcal").textContent=t.k+" kcal";$("histAgua").textContent=t.agua+" ml";$("histEx").textContent=t.ex+" kcal";const atual=evol.at(-1);$("histPesoAtual").textContent=atual?atual.peso+" kg":"-";$("histPesoMeta").textContent=metas.peso+" kg";$("histPesoFalta").textContent=atual?Math.abs(atual.peso-metas.peso).toFixed(1)+" kg":"-";let linhas=[];refeicoes.filter(r=>r.data===d).forEach(r=>linhas.push(["Refeição",r.tipo,`${r.total.k} kcal`,r.id]));agua.filter(a=>a.data===d).forEach(a=>linhas.push(["Água","Água",`${a.ml} ml`,a.id]));exercicios.filter(e=>e.data===d).forEach(e=>linhas.push(["Exercício",e.tipo,`${e.kcal} kcal`,e.id]));sups.filter(s=>s.data===d).forEach(s=>linhas.push(["Suplemento",s.nome,s.status,s.id]));evol.filter(p=>p.data===d).forEach(p=>linhas.push(["Peso","Peso",`${p.peso} kg`,p.id]));linhas=linhas.filter(l=>!tipo||l[0]===tipo);$("listaHistorico").innerHTML=linhas.map(l=>`<tr><td>${d}</td><td>${l[0]}</td><td>${l[1]}</td><td>${l[2]}</td><td>-</td></tr>`).join("")||"<tr><td colspan='5'>Nenhum registro.</td></tr>"}
+function exportarBackup(){const blob=new Blob([JSON.stringify({biblioteca,refeicoes,agua,exercicios,sups,evol,metas,planos},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="backup-minha-dieta.json";a.click();URL.revokeObjectURL(url)}
+function importarBackup(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const d=JSON.parse(r.result);biblioteca=d.biblioteca||biblioteca;refeicoes=d.refeicoes||[];agua=d.agua||[];exercicios=d.exercicios||[];sups=d.sups||[];evol=d.evol||[];metas=d.metas||metas;planos=d.planos||[];save()};r.readAsText(f)}
+function limparTudo(){if(confirm("Apagar tudo?")){refeicoes=[];agua=[];exercicios=[];sups=[];evol=[];planos=[];save()}}
+init();
+</script>
+
+<script type="module">
+// ===== FIREBASE - CONFIGURAÇÃO SIMPLES =====
+// 1) Crie um projeto no Firebase.
+// 2) Ative Authentication > Google.
+// 3) Ative Firestore Database.
+// 4) Cole abaixo o firebaseConfig do seu projeto.
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC74ppY_rT_BLxOlpRdnSv1DVYwilLUBrU",
+  authDomain: "acompanhamento-dieta.firebaseapp.com",
+  projectId: "acompanhamento-dieta",
+  storageBucket: "acompanhamento-dieta.firebasestorage.app",
+  messagingSenderId: "1032076908205",
+  appId: "1:1032076908205:web:0872a9df5b7d5ecbf1d824"
+};
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+let app=null, auth=null, db=null, userAtual=null, timer=null;
+
+function status(txt){
+  const el=document.getElementById("firebaseStatus");
+  if(el) el.textContent=txt;
+}
+
+function configurado(){
+  return firebaseConfig.apiKey && firebaseConfig.apiKey !== "COLE_AQUI";
+}
+
+if(configurado()){
+  app=initializeApp(firebaseConfig);
+  auth=getAuth(app);
+  db=getFirestore(app);
+  onAuthStateChanged(auth, async (user)=>{
+    userAtual=user;
+    if(user){
+      status("Conectado: "+(user.email||"Google"));
+      await window.firebaseBaixar();
+    }else{
+      status("Não conectado. Clique em Entrar com Google.");
+    }
+  });
+}else{
+  status("Firebase configurado. Clique em Entrar com Google.");
+}
+
+window.firebaseLoginGoogle=async function(){
+  if(!auth) return alert("Firebase ainda não foi configurado no código.");
+  const provider=new GoogleAuthProvider();
+  await signInWithPopup(auth,provider);
+}
+
+window.firebaseSair=async function(){
+  if(auth) await signOut(auth);
+}
+
+window.firebaseEnviar=async function(){
+  if(!db || !userAtual) return status("Entre com Google primeiro.");
+  const ref=doc(db,"dietas",userAtual.uid);
+  await setDoc(ref,{dados:window.pacoteFirebase(),updatedAt:serverTimestamp()},{merge:true});
+  status("Dados salvos na nuvem.");
+}
+
+window.firebaseBaixar=async function(){
+  if(!db || !userAtual) return status("Entre com Google primeiro.");
+  const ref=doc(db,"dietas",userAtual.uid);
+  const snap=await getDoc(ref);
+  if(snap.exists() && snap.data().dados){
+    window.aplicarPacoteFirebase(snap.data().dados);
+    status("Dados puxados da nuvem.");
+  }else{
+    status("Nenhum dado na nuvem ainda. Clique em Salvar na nuvem.");
+  }
+}
+
+window.firebaseAutoSalvar=function(){
+  if(!db || !userAtual) return;
+  clearTimeout(timer);
+  timer=setTimeout(()=>window.firebaseEnviar(),1200);
+}
+</script>
+
+</body>
+</html>
